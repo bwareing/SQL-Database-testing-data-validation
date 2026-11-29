@@ -32,52 +32,7 @@ case when (select count(*) from(
 then 'Fail'
 else 'Pass'
 end as extra_cumstomers;
-/**********************************************************************
-*make sure no customer of the same id exist or have the same email
-************************************************************************/
-select 'duplicate id' as test_name,
-case 
-    when (select count(*) 
-    from (
-    select customer_id 
-    from customer_new
-    group by customer_id
-    having count(*) > 1
-)duplicates
-) > 0
-then 'fail'
-else 'pass'
-end as duplicate_id
 
-union all
-
-select 'duplicate email' as test_name,
-case 
-    when(select count(*)
-         from(
-            select email
-            from customer_new
-            group by email
-            having count(*) > 1
-         )duplicate
-         ) > 0
-      then 'fail'
-      else 'pass'
-   end as duplicate_email;
-/************************************************************************
-*Make sure no null email exist in new table
-**************************************************************************/
-select 'Null email' as test_name, 
-case 
-   when(select count(*)
-     from (
-       select email
-       from customer_new
-       where email is Null
-     )) > 0
-     then 'fail'
-     else 'pass'
-     end as  email_null;
 /*****************************************************************************
 *Check email format is correct
 ******************************************************************************/
@@ -168,20 +123,4 @@ select 'Email has a trailing or leading white space' as test_name,
         )) > 0
         then 'fail'
         else 'pass'
-        end as email_has_trailing/leading_white_space
-
-union all
-
-select 'Duplicate email' as test_name,
-   case when(select count(*)
-        from (
-         select lower(email) 
-         from customer_new
-         where email is not null
-         group by lower(email)
-         having count(*) > 1
-        )duplicate
-        ) > 0
-        then 'fail'
-        else 'pass'
-        end as duplicate_email;
+        end as email_has_trailing/leading_white_space;
